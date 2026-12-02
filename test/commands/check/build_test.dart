@@ -52,6 +52,16 @@ void main() {
     ).thenAnswer((_) async => result);
   }
 
+  // The executable, the arguments and runInShell of the one process run.
+  List<dynamic> capturedRun() => verify(
+    () => processWrapper.run(
+      captureAny(),
+      captureAny(),
+      workingDirectory: any(named: 'workingDirectory'),
+      runInShell: captureAny(named: 'runInShell'),
+    ),
+  ).captured;
+
   setUp(() {
     messages.clear();
     processWrapper = MockGgProcessWrapper();
@@ -101,14 +111,7 @@ void main() {
       await run();
       expect(messages.any((m) => m.contains('✓')), isTrue);
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: captureAny(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[0], 'npm');
       expect(captured[1], ['run', 'build']);
       expect(captured[2], isTrue);
@@ -119,14 +122,7 @@ void main() {
       mockRun(ProcessResult(0, 0, '', ''));
       await run();
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: any(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[0], 'pnpm');
       expect(captured[1], ['run', 'build']);
     });
@@ -139,14 +135,7 @@ void main() {
       mockRun(ProcessResult(0, 0, '', ''));
       await run();
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: any(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[0], 'pnpm');
       expect(captured[1], [
         '--config.enable-pre-post-scripts=false',
@@ -163,14 +152,7 @@ void main() {
       mockRun(ProcessResult(0, 0, '', ''));
       await run();
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: any(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[1], ['run', 'build']);
     });
 

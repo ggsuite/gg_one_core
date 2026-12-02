@@ -118,12 +118,15 @@ class GgState {
   ];
 
   // ...........................................................................
-  /// Returns previously set value
+  /// Whether a success is recorded for [key] at the current state. One
+  /// written as `skipped` — by commands that did not run — counts only with
+  /// [acceptSkipped].
   Future<bool> readSuccess({
     required Directory directory,
     required String key,
     required GgLog ggLog,
     bool ignoreUnstaged = false,
+    bool acceptSkipped = true,
   }) async {
     // Get the last changes hash
     final changesHash = await _lastChangesHash.get(
@@ -150,25 +153,41 @@ class GgState {
     // Compare the two hashes
     // If they are the same, return true.
     // If they are different, return false.
-    return changesHash == hashInCheckJson;
+    if (changesHash != hashInCheckJson) {
+      return false;
+    }
+    return acceptSkipped ||
+        await DirectJson.readFile<bool>(
+              file: _configFile(directory: directory),
+              path: _skippedPath(key).join('/'),
+            ) !=
+            true;
   }
 
   // ...........................................................................
   /// Updates .gg/gg.json and writes the success state for this key.
+  ///
+  /// [skipped] records that the commands behind [key] did not run, e.g.
+  /// because they are switched off. Such a success counts only for a reader
+  /// that accepts it (see [readSuccess]); a later success that is not
+  /// skipped replaces it.
   Future<void> writeSuccess({
     required Directory directory,
     required String key,
     bool ignoreUnstaged = false,
+    bool skipped = false,
   }) async {
     // Nothing committed so far? Do nothing.
     await _checkCommitsAvailable(directory, ggLog);
 
-    // If success is already written, return
+    // If success is already written, return. A skipped success does not
+    // stand in for one that ran — but one that ran does for a skipped one.
     final isWritten = await readSuccess(
       directory: directory,
       key: key,
       ggLog: ggLog,
       ignoreUnstaged: ignoreUnstaged,
+      acceptSkipped: skipped,
     );
     if (isWritten) {
       return;
@@ -189,11 +208,18 @@ class GgState {
     );
 
     // Write the hash to .gg/gg.json
+    final file = _configFile(directory: directory);
     await DirectJson.writeFile(
-      file: _configFile(directory: directory),
+      file: file,
       path: _hashPath(key).join('/'),
       value: hash,
     );
+    final skippedPath = _skippedPath(key).join('/');
+    if (skipped) {
+      await DirectJson.writeFile(file: file, path: skippedPath, value: true);
+    } else {
+      await DirectJson.removeFromFile(file: file, path: skippedPath);
+    }
 
     // Ammend changes to .gg/gg.json
     await _commitOrAmmendStateChanges(directory);
@@ -292,6 +318,8 @@ class GgState {
 
   // ...........................................................................
   List<String> _hashPath(String name) => [name, 'success', 'hash'];
+
+  List<String> _skippedPath(String name) => [name, 'success', 'skipped'];
 
   // ...........................................................................
   /// Returns the configuration directory `.gg` inside the given [directory].

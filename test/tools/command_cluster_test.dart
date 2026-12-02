@@ -114,34 +114,19 @@ void main() {
     });
 
     group('passedForCurrentState', () {
+      Future<bool> passed() =>
+          commandCluster.passedForCurrentState(directory: d, ggLog: ggLog);
+
       test('is true only once the commands passed for this state', () async {
         await addAndCommitSampleFile(d, fileName: 'file1.txt');
-        expect(
-          await commandCluster.passedForCurrentState(
-            directory: d,
-            ggLog: ggLog,
-          ),
-          isFalse,
-        );
+        expect(await passed(), isFalse);
 
         await commandCluster.exec(directory: d, ggLog: ggLog);
-        expect(
-          await commandCluster.passedForCurrentState(
-            directory: d,
-            ggLog: ggLog,
-          ),
-          isTrue,
-        );
+        expect(await passed(), isTrue);
 
         // A change the commands have not seen.
         await File(join(d.path, 'file1.txt')).writeAsString('changed');
-        expect(
-          await commandCluster.passedForCurrentState(
-            directory: d,
-            ggLog: ggLog,
-          ),
-          isFalse,
-        );
+        expect(await passed(), isFalse);
       });
 
       test('is false when the commands are switched off', () async {
@@ -167,11 +152,20 @@ void main() {
         );
 
         // Switched on again, the state is the same — `.gg/` is not part of
-        // it — but the recorded success still proves nothing.
+        // it — but the recorded success still proves nothing ...
         GgRc.repoFileOf(d).deleteSync();
         expect(
           await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
           isFalse,
+        );
+
+        // ... so the commands run now, and their success counts.
+        messages.clear();
+        await cluster.exec(directory: d, ggLog: ggLog);
+        expect(messages, ['isCommitted', 'isPushed', 'isUpgraded']);
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isTrue,
         );
       });
     });

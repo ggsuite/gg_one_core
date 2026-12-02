@@ -64,20 +64,15 @@ class Build extends DirCommand<void> {
   /// Runs the `build` script of the TypeScript project in [directory] and
   /// throws with its output when it fails.
   ///
-  /// The tests run on their own after the build, so the build leaves out a
-  /// `prebuild` that only runs them — where the hooks of the build do
-  /// nothing else ([buildHooksOnlyTest]) and the package manager can leave
-  /// them out ([TypeScriptPackageManager.runCommandWithoutHooks]).
+  /// The tests run on their own after the build, so the build leaves them
+  /// out where it can ([buildCommandWithoutTests]).
   Future<void> runBuildScript({
     required Directory directory,
     required GgLog ggLog,
   }) async {
-    final pm = detectTypeScriptPackageManager(directory);
-    final leaveOutTests =
-        hasNpmScript(directory, 'prebuild') && buildHooksOnlyTest(directory);
     final cmd =
-        (leaveOutTests ? pm.runCommandWithoutHooks('build') : null) ??
-        pm.runCommand('build');
+        buildCommandWithoutTests(directory) ??
+        detectTypeScriptPackageManager(directory).runCommand('build');
     final label = '${cmd.executable} ${cmd.args.join(' ')}';
 
     final statusPrinter = GgStatusPrinter<void>(

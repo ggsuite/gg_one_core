@@ -113,6 +113,63 @@ void main() {
       });
     });
 
+    group('passedForCurrentState', () {
+      Future<bool> passed() =>
+          commandCluster.passedForCurrentState(directory: d, ggLog: ggLog);
+
+      test('is true only once the commands passed for this state', () async {
+        await addAndCommitSampleFile(d, fileName: 'file1.txt');
+        expect(await passed(), isFalse);
+
+        await commandCluster.exec(directory: d, ggLog: ggLog);
+        expect(await passed(), isTrue);
+
+        // A change the commands have not seen.
+        await File(join(d.path, 'file1.txt')).writeAsString('changed');
+        expect(await passed(), isFalse);
+      });
+
+      test('is false when the commands are switched off', () async {
+        await addAndCommitSampleFile(d, fileName: 'file1.txt');
+        GgRc.repoFileOf(d)
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('{"can": {"commit": {"checks": false}}}');
+        final cluster = CommandCluster(
+          ggLog: ggLog,
+          commands: commands,
+          name: 'commit',
+          description: 'Skippable.',
+          shortDescription: 'Skippable?',
+          stateKey: 'skippable',
+          checksSetting: GgRc.commitChecks,
+        );
+
+        // The switched-off run records a success without running anything.
+        await cluster.exec(directory: d, ggLog: ggLog);
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isFalse,
+        );
+
+        // Switched on again, the state is the same — `.gg/` is not part of
+        // it — but the recorded success still proves nothing ...
+        GgRc.repoFileOf(d).deleteSync();
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isFalse,
+        );
+
+        // ... so the commands run now, and their success counts.
+        messages.clear();
+        await cluster.exec(directory: d, ggLog: ggLog);
+        expect(messages, ['isCommitted', 'isPushed', 'isUpgraded']);
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isTrue,
+        );
+      });
+    });
+
     group('when another gg run works in the repository', () {
       /// A lock that asks often, shared by the cluster and the other run.
       final lock = RepoLock(pollInterval: const Duration(milliseconds: 5));

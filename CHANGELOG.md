@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2.21.0 - 2026-12-02
 
 ### Changed
 
 - Upgrade the SDK, the dependencies and the DNA
 - Upgrade the SDK and the DNA and run migrate_doc_structure.dart
+- Tell whether a command cluster passed for the current state
+- Build a bridge without a prebuild that only runs the tests, and do not count a success recorded while the checks were switched off
+- Run the checks again once they are switched back on
 
 ## 2.20.0 - 2026-11-15
 

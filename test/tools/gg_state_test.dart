@@ -548,6 +548,45 @@ void main() {
           });
         });
 
+        group('for a skipped success', () {
+          Future<bool> read({bool acceptSkipped = true}) => ggState.readSuccess(
+            directory: dLocal,
+            ggLog: messages.add,
+            key: 'can-commit',
+            acceptSkipped: acceptSkipped,
+          );
+
+          test('true unless the reader refuses skipped ones', () async {
+            await addAndCommitSampleFile(dLocal, fileName: 'file0.txt');
+            await ggState.writeSuccess(
+              directory: dLocal,
+              key: 'can-commit',
+              skipped: true,
+            );
+            expect(await read(), isTrue);
+            expect(await read(acceptSkipped: false), isFalse);
+
+            // A success that ran replaces it ...
+            await ggState.writeSuccess(directory: dLocal, key: 'can-commit');
+            expect(await read(acceptSkipped: false), isTrue);
+            final contents = json.decode(
+              File(join(dLocal.path, '.gg', 'gg.json')).readAsStringSync(),
+            ) as Map<String, dynamic>;
+            expect(
+              (contents['can-commit'] as Map)['success'],
+              isNot(contains('skipped')),
+            );
+
+            // ... and a skipped one does not replace a success that ran.
+            await ggState.writeSuccess(
+              directory: dLocal,
+              key: 'can-commit',
+              skipped: true,
+            );
+            expect(await read(acceptSkipped: false), isTrue);
+          });
+        });
+
         group('true', () {
           test('if last success hash is current hash', () async {
             // Commit something

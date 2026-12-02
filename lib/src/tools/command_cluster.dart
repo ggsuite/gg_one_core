@@ -76,20 +76,24 @@ class CommandCluster extends DirCommand<void> {
       return;
     }
 
-    // Switched off in the repository's .gg/gg_rc? Record success without
-    // running anything.
-    final setting = checksSetting;
-    if (setting != null && !GgRc.loadRepo(directory).flag(setting)) {
+    // Switched off in the repository's .gg/gg_rc? Record a skipped success
+    // without running anything.
+    final offBy = _switchedOffBy(directory);
+    if (offBy != null) {
       ggLog(
         cDetail(
           '$shortDescription skipped: '
-          '${GgRc.keyPath(setting)} is false in .gg/${GgRc.repoFileName}.',
+          '${GgRc.keyPath(offBy)} is false in .gg/${GgRc.repoFileName}.',
         ),
       );
       await _repoLock.use(
         directory: directory,
         ggLog: ggLog,
-        body: (_) => _state.writeSuccess(directory: directory, key: stateKey),
+        body: (_) => _state.writeSuccess(
+          directory: directory,
+          key: stateKey,
+          skipped: true,
+        ),
       );
       return;
     }
@@ -139,6 +143,16 @@ class CommandCluster extends DirCommand<void> {
   /// The commands to run
   final List<DirCommand<void>> commands;
 
+  // ...........................................................................
+  /// Whether the commands ran and passed for the current state of
+  /// [directory] — and are not switched off by [checksSetting] now.
+  Future<bool> passedForCurrentState({
+    required Directory directory,
+    required GgLog ggLog,
+  }) async =>
+      _switchedOffBy(directory) == null &&
+      await _wasSuccessfulBefore(directory, ggLog);
+
   // ######################
   // Private
   // ######################
@@ -168,11 +182,25 @@ class CommandCluster extends DirCommand<void> {
   }
 
   // ...........................................................................
+  /// [checksSetting] when it is `false` in the repository's `.gg/gg_rc`,
+  /// else null.
+  List<String>? _switchedOffBy(Directory directory) {
+    final setting = checksSetting;
+    return setting != null && !GgRc.loadRepo(directory).flag(setting)
+        ? setting
+        : null;
+  }
+
+  // ...........................................................................
+  /// Whether the commands ran and passed for the current state. A success
+  /// recorded while they were switched off does not count: the state leaves
+  /// out `.gg/`, so it would outlast switching them on again.
   Future<bool> _wasSuccessfulBefore(Directory directory, GgLog ggLog) async {
     return await _state.readSuccess(
       directory: directory,
       key: stateKey,
       ggLog: ggLog,
+      acceptSkipped: false,
     );
   }
 

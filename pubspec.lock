@@ -324,10 +324,11 @@ packages:
   gg_lang:
     dependency: "direct main"
     description:
-      path: "../gg_lang"
-      relative: true
-    source: path
-    version: "0.8.5"
+      name: gg_lang
+      sha256: c5586a3209f2f2f320a1248248cfe98bc1ba4ba8f300c92cce5cfc6d6c8fb2ec
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.9.0"
   gg_log:
     dependency: "direct main"
     description:
@@ -355,10 +356,11 @@ packages:
   gg_publish:
     dependency: "direct main"
     description:
-      path: "../gg_publish"
-      relative: true
-    source: path
-    version: "4.10.4"
+      name: gg_publish
+      sha256: a254a6597b04bd11f970e7f7582f09725abbf874c0c1b4b03ddc958e12eb484c
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.11.0"
   gg_status_printer:
     dependency: "direct main"
     description:
@@ -370,17 +372,19 @@ packages:
   gg_test:
     dependency: "direct main"
     description:
-      path: "../gg_test"
-      relative: true
-    source: path
-    version: "3.5.0"
+      name: gg_test
+      sha256: "54ef291561f0131c106851a1340d66c11801a66ecb589026a7996001513ac480"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.5.1"
   gg_version:
     dependency: "direct main"
     description:
-      path: "../gg_version"
-      relative: true
-    source: path
-    version: "5.7.3"
+      name: gg_version
+      sha256: "94f5c6e18fb6ccaa16ab9aa19df778c5b0ec096087e6bb6ed12baafaa8194f60"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.7.4"
   glob:
     dependency: transitive
     description:

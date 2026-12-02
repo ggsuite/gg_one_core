@@ -78,12 +78,12 @@ class CommandCluster extends DirCommand<void> {
 
     // Switched off in the repository's .gg/gg_rc? Record success without
     // running anything.
-    final setting = checksSetting;
-    if (setting != null && !GgRc.loadRepo(directory).flag(setting)) {
+    if (_switchedOff(directory)) {
       ggLog(
         cDetail(
           '$shortDescription skipped: '
-          '${GgRc.keyPath(setting)} is false in .gg/${GgRc.repoFileName}.',
+          '${GgRc.keyPath(checksSetting!)} is false in '
+          '.gg/${GgRc.repoFileName}.',
         ),
       );
       await _repoLock.use(
@@ -139,6 +139,17 @@ class CommandCluster extends DirCommand<void> {
   /// The commands to run
   final List<DirCommand<void>> commands;
 
+  // ...........................................................................
+  /// Whether the commands passed for the current state of [directory]: a
+  /// success is recorded for its hash, and the commands are not switched off
+  /// by [checksSetting] — a switched-off cluster records its success without
+  /// running anything, which proves nothing about the state.
+  Future<bool> passedForCurrentState({
+    required Directory directory,
+    required GgLog ggLog,
+  }) async =>
+      !_switchedOff(directory) && await _wasSuccessfulBefore(directory, ggLog);
+
   // ######################
   // Private
   // ######################
@@ -165,6 +176,13 @@ class CommandCluster extends DirCommand<void> {
       help: 'Saves success state for later reuse.',
       defaultsTo: true,
     );
+  }
+
+  // ...........................................................................
+  /// Whether [checksSetting] is `false` in the repository's `.gg/gg_rc`.
+  bool _switchedOff(Directory directory) {
+    final setting = checksSetting;
+    return setting != null && !GgRc.loadRepo(directory).flag(setting);
   }
 
   // ...........................................................................

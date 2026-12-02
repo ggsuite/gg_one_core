@@ -113,6 +113,61 @@ void main() {
       });
     });
 
+    group('passedForCurrentState', () {
+      test('is true only once the commands passed for this state', () async {
+        await addAndCommitSampleFile(d, fileName: 'file1.txt');
+        expect(
+          await commandCluster.passedForCurrentState(
+            directory: d,
+            ggLog: ggLog,
+          ),
+          isFalse,
+        );
+
+        await commandCluster.exec(directory: d, ggLog: ggLog);
+        expect(
+          await commandCluster.passedForCurrentState(
+            directory: d,
+            ggLog: ggLog,
+          ),
+          isTrue,
+        );
+
+        // A change the commands have not seen.
+        await File(join(d.path, 'file1.txt')).writeAsString('changed');
+        expect(
+          await commandCluster.passedForCurrentState(
+            directory: d,
+            ggLog: ggLog,
+          ),
+          isFalse,
+        );
+      });
+
+      test('is false when the commands are switched off', () async {
+        await addAndCommitSampleFile(d, fileName: 'file1.txt');
+        GgRc.repoFileOf(d)
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('{"can": {"commit": {"checks": false}}}');
+        final cluster = CommandCluster(
+          ggLog: ggLog,
+          commands: commands,
+          name: 'commit',
+          description: 'Skippable.',
+          shortDescription: 'Skippable?',
+          stateKey: 'skippable',
+          checksSetting: GgRc.commitChecks,
+        );
+
+        // The switched-off run records a success without running anything.
+        await cluster.exec(directory: d, ggLog: ggLog);
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isFalse,
+        );
+      });
+    });
+
     group('when another gg run works in the repository', () {
       /// A lock that asks often, shared by the cluster and the other run.
       final lock = RepoLock(pollInterval: const Duration(milliseconds: 5));

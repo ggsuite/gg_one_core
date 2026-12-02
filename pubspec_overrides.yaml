@@ -8,3 +8,7 @@ dependency_overrides:
     path: ../gg_lang
   gg_publish:
     path: ../gg_publish
+  gg_test:
+    path: ../gg_test
+  gg_version:
+    path: ../gg_version

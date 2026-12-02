@@ -13,8 +13,8 @@
 
   // 1-3 bullet points: the problem space.
   "domain": [
-    "kernel: GgState (.gg.json cache), DidCommand, CommandCluster, RepoLock (one gg run per repo, lock with expiry date in .git), runInParallel (tasks at once, logged in order, GgParallelism limits), #gg: system commits, gg-owned files, commit messages; ContributedCommits counts dependency and pub workspace changes in #gg: commits as work",
-    "checks: analyze, format, build, pana, pub get offline, npm login, package.json scripts, no pubspec_overrides",
+    "kernel: GgState (.gg.json cache), DidCommand, CommandCluster (passedForCurrentState: ran and passed, not switched off), RepoLock (one gg run per repo, lock with expiry date in .git), runInParallel (tasks at once, logged in order, GgParallelism limits), #gg: system commits, gg-owned files, commit messages; ContributedCommits counts dependency and pub workspace changes in #gg: commits as work",
+    "checks: analyze, format, build (leaves out a prebuild that only tests), pana, pub get offline, npm login, package.json scripts, no pubspec_overrides",
     "publish config: .gg/publish_config.json + publish_state.json, VersionSelector; MessageSheet: commit/merge messages + version increments of several repos as one JSONC file in the editor; gg do configure-publish uses it",
   ],
 
@@ -29,7 +29,7 @@
       "gg_publish": "VersionIncrement, PublishedVersion, IsPublished, PublishTo",
       "gg_version": "FromPubspec, NoFutureVersions, IsVersioned",
       "gg_test": "Tests, run by Checks",
-      "gg_lang": "language detection, manifests",
+      "gg_lang": "language detection, manifests, build without a test-only prebuild",
       "gg_json": "JSON access in RepoPublishConfig",
       "gg_direct_json": "DirectJson: .gg.json of GgState",
       "gg_is_flutter": "flutter pub get in PubGetOffline",
@@ -47,7 +47,7 @@
       "gg_one": "re-exports gg_one_core",
       "gg_one_commit": "GgState, Checks, DidCommand, CommandCluster; MessageSheet for gg do commit; GgRc",
       "gg_one_merge": "GgState, GgSystemCommit, CommandCluster",
-      "gg_one_do_publish": "DoConfigurePublish, Checks, Pana, PublishState, RepoPublishConfig, GgState, GgRc",
+      "gg_one_do_publish": "DoConfigurePublish, Checks, Build.runBuildScript, RepoLock, Pana, PublishState, RepoPublishConfig, GgState, GgRc",
       "gg_multi_core": "GgState, GgSystemCommit; MessageSheet, RepoPublishConfig, VersionSelector for PublishPlanner; re-exports GgRc, ReadSettings",
       "gg_multi_commit": "MessageSheet, CommitMessage for gg do commit / do review",
       "gg_create_repo": "TS build and prepublish scripts",

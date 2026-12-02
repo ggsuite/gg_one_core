@@ -131,6 +131,49 @@ void main() {
       expect(captured[1], ['run', 'build']);
     });
 
+    test('leaves out a prebuild that only runs the tests', () async {
+      writeBridge(
+        scripts: const {'build': 'tsc', 'prebuild': 'pnpm test'},
+        pnpm: true,
+      );
+      mockRun(ProcessResult(0, 0, '', ''));
+      await run();
+
+      final captured = verify(
+        () => processWrapper.run(
+          captureAny(),
+          captureAny(),
+          workingDirectory: any(named: 'workingDirectory'),
+          runInShell: any(named: 'runInShell'),
+        ),
+      ).captured;
+      expect(captured[0], 'pnpm');
+      expect(captured[1], [
+        '--config.enable-pre-post-scripts=false',
+        'run',
+        'build',
+      ]);
+    });
+
+    test('keeps a prebuild that does more than test', () async {
+      writeBridge(
+        scripts: const {'build': 'tsc', 'prebuild': 'node gen.js'},
+        pnpm: true,
+      );
+      mockRun(ProcessResult(0, 0, '', ''));
+      await run();
+
+      final captured = verify(
+        () => processWrapper.run(
+          captureAny(),
+          captureAny(),
+          workingDirectory: any(named: 'workingDirectory'),
+          runInShell: any(named: 'runInShell'),
+        ),
+      ).captured;
+      expect(captured[1], ['run', 'build']);
+    });
+
     test('throws and logs output when the build fails', () async {
       writeBridge();
       mockRun(ProcessResult(0, 1, 'build stdout', 'build stderr'));

@@ -89,7 +89,10 @@ class CommandCluster extends DirCommand<void> {
       await _repoLock.use(
         directory: directory,
         ggLog: ggLog,
-        body: (_) => _state.writeSuccess(directory: directory, key: stateKey),
+        body: (_) async {
+          await _state.writeSuccess(directory: directory, key: stateKey);
+          await _state.writeSuccess(directory: directory, key: _switchedOffKey);
+        },
       );
       return;
     }
@@ -140,15 +143,22 @@ class CommandCluster extends DirCommand<void> {
   final List<DirCommand<void>> commands;
 
   // ...........................................................................
-  /// Whether the commands passed for the current state of [directory]: a
-  /// success is recorded for its hash, and the commands are not switched off
-  /// by [checksSetting] — a switched-off cluster records its success without
-  /// running anything, which proves nothing about the state.
+  /// Whether the commands ran and passed for the current state of
+  /// [directory]. A cluster switched off by [checksSetting] records its
+  /// success without running anything, which proves nothing about the
+  /// state — and the state leaves out `.gg/`, so that success stays in
+  /// place after the commands are switched on again. Neither counts here.
   Future<bool> passedForCurrentState({
     required Directory directory,
     required GgLog ggLog,
   }) async =>
-      !_switchedOff(directory) && await _wasSuccessfulBefore(directory, ggLog);
+      !_switchedOff(directory) &&
+      await _wasSuccessfulBefore(directory, ggLog) &&
+      !await _state.readSuccess(
+        directory: directory,
+        key: _switchedOffKey,
+        ggLog: ggLog,
+      );
 
   // ######################
   // Private
@@ -177,6 +187,10 @@ class CommandCluster extends DirCommand<void> {
       defaultsTo: true,
     );
   }
+
+  /// The state key that marks a success recorded while the commands were
+  /// switched off.
+  String get _switchedOffKey => '${stateKey}SwitchedOff';
 
   // ...........................................................................
   /// Whether [checksSetting] is `false` in the repository's `.gg/gg_rc`.

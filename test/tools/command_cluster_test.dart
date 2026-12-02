@@ -165,6 +165,14 @@ void main() {
           await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
           isFalse,
         );
+
+        // Switched on again, the state is the same — `.gg/` is not part of
+        // it — but the recorded success still proves nothing.
+        GgRc.repoFileOf(d).deleteSync();
+        expect(
+          await cluster.passedForCurrentState(directory: d, ggLog: ggLog),
+          isFalse,
+        );
       });
     });
 

@@ -52,6 +52,16 @@ void main() {
     ).thenAnswer((_) async => result);
   }
 
+  // The executable, the arguments and runInShell of the one process run.
+  List<dynamic> capturedRun() => verify(
+    () => processWrapper.run(
+      captureAny(),
+      captureAny(),
+      workingDirectory: any(named: 'workingDirectory'),
+      runInShell: captureAny(named: 'runInShell'),
+    ),
+  ).captured;
+
   setUp(() {
     messages.clear();
     processWrapper = MockGgProcessWrapper();
@@ -101,14 +111,7 @@ void main() {
       await run();
       expect(messages.any((m) => m.contains('✓')), isTrue);
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: captureAny(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[0], 'npm');
       expect(captured[1], ['run', 'build']);
       expect(captured[2], isTrue);
@@ -119,15 +122,37 @@ void main() {
       mockRun(ProcessResult(0, 0, '', ''));
       await run();
 
-      final captured = verify(
-        () => processWrapper.run(
-          captureAny(),
-          captureAny(),
-          workingDirectory: any(named: 'workingDirectory'),
-          runInShell: any(named: 'runInShell'),
-        ),
-      ).captured;
+      final captured = capturedRun();
       expect(captured[0], 'pnpm');
+      expect(captured[1], ['run', 'build']);
+    });
+
+    test('leaves out a prebuild that only runs the tests', () async {
+      writeBridge(
+        scripts: const {'build': 'tsc', 'prebuild': 'pnpm test'},
+        pnpm: true,
+      );
+      mockRun(ProcessResult(0, 0, '', ''));
+      await run();
+
+      final captured = capturedRun();
+      expect(captured[0], 'pnpm');
+      expect(captured[1], [
+        '--config.enable-pre-post-scripts=false',
+        'run',
+        'build',
+      ]);
+    });
+
+    test('keeps a prebuild that does more than test', () async {
+      writeBridge(
+        scripts: const {'build': 'tsc', 'prebuild': 'node gen.js'},
+        pnpm: true,
+      );
+      mockRun(ProcessResult(0, 0, '', ''));
+      await run();
+
+      final captured = capturedRun();
       expect(captured[1], ['run', 'build']);
     });
 

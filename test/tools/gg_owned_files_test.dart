@@ -45,6 +45,11 @@ void main() {
       // A bridge keeps its TypeScript in typescript/.
       expect(isGgOwnedPath('typescript/ggwsm_version.ts'), isTrue);
       expect(isGgOwnedPath('typescript/test/ggwsm_version.test.ts'), isTrue);
+      // Next to node-only tests of a bridge with a browser test project.
+      expect(
+        isGgOwnedPath('typescript/test/ggwsm_version.node.test.ts'),
+        isTrue,
+      );
       expect(isGgOwnedPath('typescript/runtime.ts'), isFalse);
       // The name older gg versions used for the mirror test.
       expect(isGgOwnedPath('test/base_dna_version.test.ts'), isTrue);

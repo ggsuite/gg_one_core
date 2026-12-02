@@ -49,6 +49,7 @@ class PublishState {
     this.deleteFeatureBranch,
     this.mergeMessage,
     this.versionIncrement,
+    this.mergedHead,
   }) : doneSteps = List<String>.unmodifiable(doneSteps ?? const <String>[]);
 
   /// The publish progress marker, one of [allowedPublishStatuses]; null when
@@ -81,6 +82,10 @@ class PublishState {
   /// The version increment the run started with, one of
   /// [allowedVersionIncrements]; null for a merge-only run.
   final String? versionIncrement;
+
+  /// The commit of the feature branch the release merge carried — what a
+  /// resumed run compares HEAD with to find commits added after the merge.
+  final String? mergedHead;
 
   /// Reads the state of [dir], or null when no state file exists.
   ///
@@ -142,6 +147,7 @@ class PublishState {
       allowed: allowedVersionIncrements,
       where: where,
     ),
+    mergedHead: _readString(json, key: 'mergedHead', where: where),
   );
 
   /// This state as a JSON map, omitting null and empty fields.
@@ -155,6 +161,7 @@ class PublishState {
     if (deleteFeatureBranch != null) 'deleteFeatureBranch': deleteFeatureBranch,
     if (mergeMessage != null) 'mergeMessage': mergeMessage,
     if (versionIncrement != null) 'versionIncrement': versionIncrement,
+    if (mergedHead != null) 'mergedHead': mergedHead,
   };
 
   /// This state pretty-printed as a two-space-indented JSON string.
@@ -214,6 +221,7 @@ class PublishState {
     bool? deleteFeatureBranch,
     String? mergeMessage,
     String? versionIncrement,
+    String? mergedHead,
   }) => PublishState(
     status: status ?? this.status,
     doneSteps: doneSteps ?? this.doneSteps,
@@ -224,6 +232,7 @@ class PublishState {
     deleteFeatureBranch: deleteFeatureBranch ?? this.deleteFeatureBranch,
     mergeMessage: mergeMessage ?? this.mergeMessage,
     versionIncrement: versionIncrement ?? this.versionIncrement,
+    mergedHead: mergedHead ?? this.mergedHead,
   );
 
   // ...........................................................................

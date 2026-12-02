@@ -5,6 +5,7 @@
 // found in the LICENSE file in the root of this package.
 
 import 'package:gg_lang/gg_lang.dart' as gg_lang;
+import 'package:gg_version/gg_version.dart' show versionFilePathPatterns;
 
 import 'package:gg_one_core/src/tools/pubspec_overrides_backup.dart';
 
@@ -64,29 +65,10 @@ final Set<String> ggOwnedRootFiles = <String>{
 /// The directory name that holds gg's own state — owned at any depth.
 const String ggDirName = '.gg';
 
-/// Generated files whose name derives from the package name, so no fixed list
-/// can hold them.
-///
-/// `gg_version`'s `WriteVersionFile` writes `lib/src/<slug>_version.dart` plus
-/// the mirror test `test/<slug>_version_test.dart` for Dart and Flutter, and
-/// `src/<slug>_version.ts` plus `test/<slug>_version.spec.ts` for TypeScript.
-/// They ride along every version bump; without them here, every commit that
-/// bumps a version would look as if it had swallowed user work.
-///
-/// The TypeScript mirror test ends in `.test.ts` or `.spec.ts`, whichever the
-/// tests next to it use; older gg versions always used `.test.ts`.
-///
-/// A bridge keeps its TypeScript in `typescript/`, so its version file is
-/// `typescript/<slug>_version.ts` and its mirror test sits in
-/// `typescript/test/`.
-final List<RegExp> ggOwnedPathPatterns = <RegExp>[
-  RegExp(r'(^|/)lib/src/[A-Za-z0-9_]+_version\.dart$'),
-  RegExp(r'(^|/)test/[A-Za-z0-9_]+_version_test\.dart$'),
-  RegExp(r'(^|/)src/[A-Za-z0-9_]+_version\.ts$'),
-  RegExp(r'(^|/)typescript/[A-Za-z0-9_]+_version\.ts$'),
-  RegExp(r'(^|/)test/[A-Za-z0-9_]+_version\.spec\.ts$'),
-  RegExp(r'(^|/)test/[A-Za-z0-9_]+_version\.test\.ts$'),
-];
+/// The version files `gg_version` generates: their names derive from the
+/// package name, so no fixed list can hold them. They ride along every version
+/// bump and must never look like user work.
+final List<RegExp> ggOwnedPathPatterns = versionFilePathPatterns;
 
 // .............................................................................
 /// Whether [repoRelativePath] — as git prints it, with forward slashes —

@@ -74,7 +74,8 @@ const String ggDirName = '.gg';
 /// bumps a version would look as if it had swallowed user work.
 ///
 /// The TypeScript mirror test ends in `.test.ts` or `.spec.ts`, whichever the
-/// tests next to it use; older gg versions always used `.test.ts`.
+/// tests next to it use, or in `.node.test.ts` next to node-only tests; older
+/// gg versions always used `.test.ts`.
 ///
 /// A bridge keeps its TypeScript in `typescript/`, so its version file is
 /// `typescript/<slug>_version.ts` and its mirror test sits in
@@ -86,6 +87,7 @@ final List<RegExp> ggOwnedPathPatterns = <RegExp>[
   RegExp(r'(^|/)typescript/[A-Za-z0-9_]+_version\.ts$'),
   RegExp(r'(^|/)test/[A-Za-z0-9_]+_version\.spec\.ts$'),
   RegExp(r'(^|/)test/[A-Za-z0-9_]+_version\.test\.ts$'),
+  RegExp(r'(^|/)test/[A-Za-z0-9_]+_version\.node\.test\.ts$'),
 ];
 
 // .............................................................................

@@ -6,6 +6,7 @@
 
 - Upgrade the SDK, the dependencies and the DNA
 - Upgrade the SDK and the DNA and run migrate_doc_structure.dart
+- Treat the version test next to node-only tests as a file gg owns
 
 ## 2.20.0 - 2026-11-15
 

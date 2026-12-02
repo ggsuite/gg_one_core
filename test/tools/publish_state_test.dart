@@ -46,7 +46,8 @@ void main() {
   "deleteTicket": false,
   "deleteFeatureBranch": true,
   "mergeMessage": "Fix it",
-  "versionIncrement": "minor"
+  "versionIncrement": "minor",
+  "mergedHead": "abc123"
 }
 ''');
         expect(state.status, 'pending');
@@ -58,6 +59,7 @@ void main() {
         expect(state.deleteFeatureBranch, isTrue);
         expect(state.mergeMessage, 'Fix it');
         expect(state.versionIncrement, 'minor');
+        expect(state.mergedHead, 'abc123');
       });
 
       test('reads an empty object', () {
@@ -71,6 +73,7 @@ void main() {
         expect(state.deleteFeatureBranch, isNull);
         expect(state.mergeMessage, isNull);
         expect(state.versionIncrement, isNull);
+        expect(state.mergedHead, isNull);
       });
 
       test('drops duplicate steps', () {
@@ -210,6 +213,7 @@ void main() {
           deleteFeatureBranch: false,
           mergeMessage: 'm',
           versionIncrement: 'patch',
+          mergedHead: 'abc123',
         ).toJson(),
         {
           'doneSteps': ['tag'],
@@ -220,6 +224,7 @@ void main() {
           'deleteFeatureBranch': false,
           'mergeMessage': 'm',
           'versionIncrement': 'patch',
+          'mergedHead': 'abc123',
         },
       );
     });
@@ -276,6 +281,7 @@ void main() {
         deleteFeatureBranch: true,
         mergeMessage: 'm',
         versionIncrement: 'major',
+        mergedHead: 'abc123',
       );
 
       expect(state.copyWith().toJson(), state.toJson());
@@ -285,6 +291,7 @@ void main() {
         'patch',
       );
       expect(state.copyWith(branch: 'g').branch, 'g');
+      expect(state.copyWith(mergedHead: 'def456').mergedHead, 'def456');
       expect(state.copyWith(pr: false).pr, isFalse);
       expect(state.copyWith(channel: 'stable').channel, 'stable');
       expect(state.copyWith(deleteTicket: false).deleteTicket, isFalse);

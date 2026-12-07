@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.22.1 - 2026-12-07
+
+### Changed
+
+- Run RepoLock without dart:io's pid and random access
+- Read the environment of GgRc from the delegate
+
 ## 2.22.0 - 2026-12-02
 
 ## 2.21.0 - 2026-12-02

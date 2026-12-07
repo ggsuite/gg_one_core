@@ -1,13 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.22.1 - 2026-12-07
 
 ### Changed
 
 - Run RepoLock without dart:io's pid and random access
 - Read the environment of GgRc from the delegate
-
-GgRc.defaultFile takes GG_RC and the home folder from GgPlatformDelegate
 
 ## 2.22.0 - 2026-12-02
 

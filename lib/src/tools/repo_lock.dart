@@ -84,7 +84,7 @@ class RepoLock {
       return body(false);
     }
 
-    final owner = '$pid-${_random.nextInt(1 << 32).toRadixString(16)}';
+    final owner = '$processId-${_random.nextInt(1 << 32).toRadixString(16)}';
     final name = path.basename(path.normalize(path.absolute(directory.path)));
     final waited = await _take(file, owner, name, ggLog);
     if (waited == null) {
@@ -169,6 +169,12 @@ class RepoLock {
   static final Object _zoneKey = Object();
 
   static final Random _random = Random();
+
+  /// Names this process at the start of the owner of each lease it takes.
+  ///
+  /// Random rather than the pid of `dart:io`, which not every platform
+  /// offers.
+  static final String processId = _random.nextInt(1 << 32).toRadixString(16);
 
   // ...........................................................................
   /// The folder a `.git` file points to with `gitdir: <path>`, null when it
@@ -313,6 +319,9 @@ class RepoLock {
     try {
       handle = file.openSync(mode: FileMode.append);
     } on FileSystemException {
+      return _Unusable<T>();
+    } on UnsupportedError {
+      // A file system without random access
       return _Unusable<T>();
     }
 

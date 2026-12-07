@@ -199,7 +199,7 @@ void main() {
 
             // The lock names this process and expires unless renewed.
             final lease = RepoLock.leaseIn(lockFile)!;
-            expect(lease.owner, startsWith('$pid-'));
+            expect(lease.owner, startsWith('${RepoLock.processId}-'));
             expect(lease.expires, now.add(lifetime));
             return 'done';
           },
@@ -330,6 +330,21 @@ void main() {
         expect(messages, isEmpty);
       });
 
+      test('works without the lock when the file system cannot open '
+          'files', () async {
+        final waited = await IOOverrides.runZoned(
+          () => lockOf().use(
+            directory: repo,
+            ggLog: ggLog,
+            body: (waited) async => waited,
+          ),
+          createFile: _UnopenableFile.new,
+        );
+
+        expect(waited, isFalse);
+        expect(messages, isEmpty);
+      });
+
       group('renews the lock', () {
         test('while the body runs', () async {
           await lockOf().use(
@@ -373,7 +388,10 @@ void main() {
               lockFile.writeAsStringSync('');
               await until(() => RepoLock.leaseIn(lockFile) != null);
 
-              expect(RepoLock.leaseIn(lockFile)!.owner, startsWith('$pid-'));
+              expect(
+                RepoLock.leaseIn(lockFile)!.owner,
+                startsWith('${RepoLock.processId}-'),
+              );
             },
           );
         });
@@ -608,4 +626,19 @@ void main() {
       });
     });
   });
+}
+
+/// A file that cannot be opened for random access.
+class _UnopenableFile implements File {
+  _UnopenableFile(this.path);
+
+  @override
+  final String path;
+
+  @override
+  RandomAccessFile openSync({FileMode mode = FileMode.read}) =>
+      throw UnsupportedError('openSync');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

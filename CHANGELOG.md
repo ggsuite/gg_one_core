@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Run RepoLock without dart:io's pid and random access
+
+RepoLock.processId, a random id, starts the owner of each lease
+Work without the lock when the file system cannot open the lock file
+
 ## 2.22.0 - 2026-12-02
 
 ## 2.21.0 - 2026-12-02

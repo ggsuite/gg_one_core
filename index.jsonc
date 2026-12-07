@@ -34,7 +34,7 @@
       "gg_direct_json": "DirectJson: .gg.json of GgState",
       "gg_is_flutter": "flutter pub get in PubGetOffline",
       "gg_is_github": "isGitHub in Formatter",
-      "gg_process": "process runner of the checks; GgProcessScope cancels the tasks of runInParallel",
+      "gg_process": "process runner of the checks; GgProcessScope cancels the tasks of runInParallel; GgPlatformDelegate: environment of GgRc",
       "gg_status_printer": "progress output",
       "gg_console_colors": "colored output",
       "gg_log": "GgLog",

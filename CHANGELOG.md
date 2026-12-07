@@ -5,9 +5,9 @@
 ### Changed
 
 - Run RepoLock without dart:io's pid and random access
+- Read the environment of GgRc from the delegate
 
-RepoLock.processId, a random id, starts the owner of each lease
-Work without the lock when the file system cannot open the lock file
+GgRc.defaultFile takes GG_RC and the home folder from GgPlatformDelegate
 
 ## 2.22.0 - 2026-12-02
 

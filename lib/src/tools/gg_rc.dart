@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:gg_console_colors/gg_console_colors.dart';
 import 'package:gg_log/gg_log.dart';
+import 'package:gg_process/gg_process.dart';
 import 'package:path/path.dart' as path;
 
 import 'jsonc.dart';
@@ -143,7 +144,7 @@ class GgRc {
   /// The user file: `$GG_RC`, otherwise `.gg_rc` in the home directory.
   /// Null when neither the variable nor a home directory is known.
   static File? defaultFile({Map<String, String>? environment}) {
-    final env = environment ?? Platform.environment;
+    final env = environment ?? GgPlatformDelegate.current.environment;
     final explicit = env[pathVariable];
     if (explicit != null && explicit.isNotEmpty) {
       return File(explicit);

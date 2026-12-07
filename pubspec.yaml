@@ -11,7 +11,7 @@ dependencies:
   gg_args: ^3.2.1
   gg_console_colors: ^2.5.0
   gg_direct_json: ^2.2.4
-  gg_git: ^4.9.0
+  gg_git: ^4.10.1
   gg_is_flutter: ^2.3.0
   gg_is_github: ^1.2.4
   gg_json: ^4.3.0

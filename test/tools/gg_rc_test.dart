@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:gg_one_core/gg_one_core.dart';
+import 'package:gg_process/gg_process.dart';
 import 'package:gg_status_printer/gg_status_printer.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
@@ -55,9 +56,10 @@ void main() {
         expect(GgRc.defaultFile(environment: const {}), isNull);
       });
 
-      test('reads the process environment by default', () {
-        // Wherever the tests run, a home directory or GG_RC is known.
-        expect(GgRc.defaultFile(), isNotNull);
+      test('reads the environment of GgPlatformDelegate by default', () {
+        GgPlatformDelegate.current = _Env({'GG_RC': '/x/rc'});
+        addTearDown(() => GgPlatformDelegate.current = null);
+        expect(GgRc.defaultFile()!.path, '/x/rc');
       });
     });
 
@@ -504,4 +506,14 @@ class _ReadOnlyFile implements File {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A platform with the environment [environment].
+class _Env extends GgPlatformDelegate {
+  _Env(this._environment);
+
+  final Map<String, String> _environment;
+
+  @override
+  Map<String, String> get environment => _environment;
 }

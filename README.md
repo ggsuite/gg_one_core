@@ -45,8 +45,10 @@ preset:
 
 ## Running tasks in parallel
 
-- `runInParallel(count:, task:, ggLog:, maxParallel:, cancelOnError:)` runs
-  tasks at the same time and logs them as if they had run in a loop
+- `runInParallel(count:, task:, ggLog:, maxParallel:, cancelOnError:,
+  dependencies:)` runs tasks at the same time and logs them as if they had
+  run in a loop; with `dependencies` a task starts as soon as the earlier
+  tasks it needs are done
 - `GgParallelism` holds one limit per kind of work: `heavy` (test runs,
   analyzers) a quarter of the processors, 1 to 4; `light` the processors,
   2 to 16; `network` 8, `pushes` 4, `pullRequests` 10, `publishes` 4

@@ -373,10 +373,10 @@ packages:
     dependency: "direct main"
     description:
       name: gg_test
-      sha256: "54ef291561f0131c106851a1340d66c11801a66ecb589026a7996001513ac480"
+      sha256: fd678b3c869809c287091915e97217b739ce598ffc5f04bed5f063a821695be7
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.1"
+    version: "3.6.0"
   gg_version:
     dependency: "direct main"
     description:

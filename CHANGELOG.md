@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.23.0 - 2026-12-14
+
+### Added
+
+- Add the blog post of the ticket
+
+### Changed
+
+- Start a task once the tasks it needs are done
+
 ## 2.22.1 - 2026-12-07
 
 ### Changed

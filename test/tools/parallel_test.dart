@@ -670,6 +670,190 @@ void main() {
       );
     });
 
+    group('with dependencies', () {
+      test('starts a task as soon as the tasks it needs are done', () async {
+        // 0 is slow, 1 is fast, 2 needs 1 only, 3 needs 0.
+        final tasks = _Tasks(4);
+        final run = runInParallel<String>(
+          count: 4,
+          task: tasks.task,
+          ggLog: messages.add,
+          maxParallel: 4,
+          dependencies: [
+            [],
+            [],
+            [1],
+            [0],
+          ],
+        );
+        expect(tasks.started, [0, 1]);
+
+        tasks.finish(1);
+        await _pump();
+        expect(tasks.started, [0, 1, 2]);
+
+        tasks.finish(2);
+        await _pump();
+        expect(tasks.started, [0, 1, 2]);
+
+        tasks.finish(0);
+        await _pump();
+        expect(tasks.started, [0, 1, 2, 3]);
+
+        tasks.finish(3);
+        expect(await run, ['result 0', 'result 1', 'result 2', 'result 3']);
+      });
+
+      test(
+        'starts the tasks it can in their order, at most maxParallel',
+        () async {
+          final tasks = _Tasks(4);
+          final run = runInParallel<String>(
+            count: 4,
+            task: tasks.task,
+            ggLog: messages.add,
+            maxParallel: 2,
+            dependencies: [
+              [],
+              [0],
+              [],
+              [],
+            ],
+          );
+          expect(tasks.started, [0, 2]);
+
+          tasks.finish(0);
+          await _pump();
+          expect(tasks.started, [0, 2, 1]);
+
+          tasks.finish(2);
+          await _pump();
+          expect(tasks.started, [0, 2, 1, 3]);
+
+          tasks.finish(1);
+          tasks.finish(3);
+          await run;
+        },
+      );
+
+      test('logs in the order of the tasks', () async {
+        final tasks = _Tasks(3);
+        final run = runInParallel<String>(
+          count: 3,
+          task: tasks.task,
+          ggLog: messages.add,
+          maxParallel: 3,
+          dependencies: [
+            [],
+            [],
+            [1],
+          ],
+        );
+        tasks.logs[1]!('1a');
+        tasks.finish(1);
+        await _pump();
+        tasks.logs[2]!('2a');
+        tasks.finish(2);
+        await _pump();
+        expect(messages, isEmpty);
+
+        tasks.logs[0]!('0a');
+        tasks.finish(0);
+        await run;
+        expect(messages, ['0a', '1a', '2a']);
+      });
+
+      test(
+        'starts no task once one failed and logs the tasks that ran',
+        () async {
+          final tasks = _Tasks(4);
+          final run = runInParallel<String>(
+            count: 4,
+            task: tasks.task,
+            ggLog: messages.add,
+            maxParallel: 4,
+            dependencies: [
+              [],
+              [0],
+              [],
+              [],
+            ],
+          );
+          expect(tasks.started, [0, 2, 3]);
+
+          tasks.logs[2]!('2a');
+          tasks.logs[3]!('3a');
+          tasks.fail(0);
+          await _pump();
+          tasks.finish(2);
+          await _pump();
+          tasks.finish(3);
+
+          await expectLater(run, throwsException);
+          expect(tasks.started, [0, 2, 3]);
+          expect(messages, ['2a', '3a']);
+        },
+      );
+
+      test(
+        'with cancelOnError does not wait for the tasks that never start',
+        () async {
+          final tasks = _Tasks(3);
+          final run = runInParallel<String>(
+            count: 3,
+            task: tasks.task,
+            ggLog: messages.add,
+            maxParallel: 3,
+            cancelOnError: true,
+            dependencies: [
+              [],
+              [0],
+              [],
+            ],
+          );
+          expect(tasks.started, [0, 2]);
+
+          tasks.fail(2);
+          await _pump();
+          tasks.finish(0);
+
+          await expectLater(run, throwsException);
+          expect(tasks.started, [0, 2]);
+        },
+      );
+
+      test('needs one entry per task', () {
+        expect(
+          () => runInParallel<String>(
+            count: 2,
+            task: (index, ggLog) async => '',
+            ggLog: messages.add,
+            maxParallel: 2,
+            dependencies: [[]],
+          ),
+          throwsArgumentError,
+        );
+      });
+
+      test('lets a task need only tasks before it', () {
+        for (final needed in [1, 2, -1]) {
+          expect(
+            () => runInParallel<String>(
+              count: 2,
+              task: (index, ggLog) async => '',
+              ggLog: messages.add,
+              maxParallel: 2,
+              dependencies: [
+                [],
+                [needed],
+              ],
+            ),
+            throwsArgumentError,
+          );
+        }
+      });
+    });
+
     group('when a task fails', () {
       test('throws its error with its stack trace', () async {
         final tasks = _Tasks(1);

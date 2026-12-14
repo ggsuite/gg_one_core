@@ -51,6 +51,7 @@
       "gg_multi_core": "GgState, GgSystemCommit; MessageSheet, RepoPublishConfig, VersionSelector for PublishPlanner; re-exports GgRc, ReadSettings",
       "gg_multi_commit": "MessageSheet, CommitMessage for gg do commit / do review",
       "gg_create_repo": "TS build and prepublish scripts",
+      "gg_multi_do_publish": "runInParallel with dependencies",
     },
   },
 }

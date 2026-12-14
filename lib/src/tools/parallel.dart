@@ -183,19 +183,51 @@ abstract final class GgParallelism {
 ///   Wrap the steps of a task that must not stop half way in
 ///   [GgProcessScope.shield]. A process is not killed while git writes the
 ///   index of its working directory, see [waitForGitIndex].
+///
+/// [dependencies], when given, holds for every task the tasks it needs: a
+/// task starts only once each of them finished without an error — as soon
+/// as they did, not when every task before it did. A task needs only tasks
+/// before it, so the order of the tasks is one in which they could run one
+/// after the other. A task whose tasks failed does not start, and neither
+/// does any other once a task failed.
 Future<List<T>> runInParallel<T>({
   required int count,
   required Future<T> Function(int index, GgLog ggLog) task,
   required GgLog ggLog,
   required int maxParallel,
   bool cancelOnError = false,
-}) => _ParallelRun<T>(
-  count: count,
-  task: task,
-  ggLog: ggLog,
-  maxParallel: max(1, maxParallel),
-  cancelOnError: cancelOnError,
-).run();
+  List<Iterable<int>>? dependencies,
+}) {
+  if (dependencies != null) {
+    if (dependencies.length != count) {
+      throw ArgumentError.value(
+        dependencies.length,
+        'dependencies',
+        'must name the tasks needed by each of the $count tasks',
+      );
+    }
+    for (var index = 0; index < count; index++) {
+      for (final needed in dependencies[index]) {
+        if (needed < 0 || needed >= index) {
+          throw ArgumentError.value(
+            needed,
+            'dependencies',
+            'task $index can only need a task before it',
+          );
+        }
+      }
+    }
+  }
+
+  return _ParallelRun<T>(
+    count: count,
+    task: task,
+    ggLog: ggLog,
+    maxParallel: max(1, maxParallel),
+    cancelOnError: cancelOnError,
+    dependencies: dependencies,
+  ).run();
+}
 
 /// Lets only so many pieces of work run at the same time, however many
 /// tasks are under way.
@@ -293,7 +325,9 @@ class _ParallelRun<T> {
     required this.ggLog,
     required this.maxParallel,
     required this.cancelOnError,
+    required this.dependencies,
   }) : _results = List<T?>.filled(count, null),
+       _started = List<bool>.filled(count, false),
        _finished = List<bool>.filled(count, false),
        _held = List<List<String>>.generate(count, (_) => <String>[]),
        _scopes = List<GgProcessScope?>.filled(count, null);
@@ -303,8 +337,10 @@ class _ParallelRun<T> {
   final GgLog ggLog;
   final int maxParallel;
   final bool cancelOnError;
+  final List<Iterable<int>>? dependencies;
 
   final List<T?> _results;
+  final List<bool> _started;
   final List<bool> _finished;
 
   /// What the tasks logged that is not their turn yet.
@@ -316,7 +352,7 @@ class _ParallelRun<T> {
   /// The task whose log goes straight to [ggLog].
   int _live = 0;
 
-  /// The next task to start.
+  /// The first task that has not started yet.
   int _next = 0;
   int _running = 0;
 
@@ -334,14 +370,32 @@ class _ParallelRun<T> {
 
   // ...........................................................................
   void _startTasks() {
-    while (_running < maxParallel && _next < count && _failed == null) {
-      _start(_next++);
+    for (
+      var index = _next;
+      index < count && _running < maxParallel && _failed == null;
+      index++
+    ) {
+      if (!_started[index] && _canStart(index)) {
+        _start(index);
+      }
+    }
+    while (_next < count && _started[_next]) {
+      _next++;
     }
   }
 
   // ...........................................................................
+  /// Whether the tasks [index] needs finished without an error.
+  bool _canStart(int index) =>
+      dependencies?[index].every(
+        (needed) => _finished[needed] && !_errors.containsKey(needed),
+      ) ??
+      true;
+
+  // ...........................................................................
   void _start(int index) {
     _running++;
+    _started[index] = true;
     final scope = GgProcessScope(beforeKill: waitForGitIndex);
     _scopes[index] = scope;
 
@@ -385,8 +439,8 @@ class _ParallelRun<T> {
     _failed = index;
 
     if (cancelOnError) {
-      for (var i = index + 1; i < _next; i++) {
-        _scopes[i]!.cancel();
+      for (var i = index + 1; i < count; i++) {
+        _scopes[i]?.cancel();
       }
     }
   }
@@ -411,9 +465,10 @@ class _ParallelRun<T> {
       return;
     }
 
-    // Every task before the failed one was started, tasks start in order.
+    // A task that has not started by now never starts.
     final isOver = cancelOnError
-        ? _finished.take(failed).every((finished) => finished)
+        ? Iterable<int>.generate(failed)
+              .every((i) => _finished[i] || !_started[i])
         : _running == 0;
     if (isOver) {
       final (error, stackTrace) = _errors[failed]!;
@@ -422,10 +477,14 @@ class _ParallelRun<T> {
   }
 
   // ...........................................................................
+  /// Whether the task [index] never starts: a task failed before it could.
+  bool _wontStart(int index) => _failed != null && !_started[index];
+
+  // ...........................................................................
   /// Moves on to the first unfinished task and logs what the tasks on the
   /// way there held back.
   void _logWhoseTurnItIs() {
-    while (_live < count && _finished[_live]) {
+    while (_live < count && (_finished[_live] || _wontStart(_live))) {
       _live++;
       if (_live < count && !_isDropped(_live)) {
         _held[_live].forEach(ggLog);

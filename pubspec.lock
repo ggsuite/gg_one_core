@@ -372,10 +372,11 @@ packages:
   gg_test:
     dependency: "direct main"
     description:
-      path: "../gg_test"
-      relative: true
-    source: path
-    version: "3.5.2"
+      name: gg_test
+      sha256: fd678b3c869809c287091915e97217b739ce598ffc5f04bed5f063a821695be7
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.6.0"
   gg_version:
     dependency: "direct main"
     description:

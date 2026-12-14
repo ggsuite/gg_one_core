@@ -2,11 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Add the blog post of the ticket
+
 ### Changed
 
 - Start a task once the tasks it needs are done
 
-runInParallel takes dependencies: a task waits for the earlier tasks it needs only, not for every task before it
 ## 2.22.1 - 2026-12-07
 
 ### Changed

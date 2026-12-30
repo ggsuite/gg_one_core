@@ -9,6 +9,7 @@
 ### Changed
 
 - Complete the commands of a suggestion per run
+- Describe the commands in suggestions in README
 
 ## 2.23.0 - 2026-12-14
 

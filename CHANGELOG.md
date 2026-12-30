@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add a blog post about completing suggestions
+
+### Changed
+
+- Complete the commands of a suggestion per run
+- Describe the commands in suggestions in README
+
 ## 2.23.0 - 2026-12-14
 
 ### Added

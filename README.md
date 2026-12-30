@@ -43,6 +43,16 @@ preset:
 - `CommandCluster(checksSetting: GgRc.commitChecks)` skips its commands and
   records success when the setting is `false`
 
+## Commands in suggestions
+
+- `colorizeSuggestion(suggestion, completeCommand:)` paints a suggestion
+  such as `Please run »gg do commit«.`; the function `completeCommand` can
+  complete each command that `»…«` marks, e.g. by an option
+- `DidCommand.exec` takes that function for one run as
+  `options: {completeCommandOption: (String command) => …}`
+- `unfinishedPublishMessage(path:, command:, completeCommand:)` applies it to
+  the commands with `--continue` and `--restart`
+
 ## Running tasks in parallel
 
 - `runInParallel(count:, task:, ggLog:, maxParallel:, cancelOnError:,

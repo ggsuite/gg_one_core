@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Complete the commands of a suggestion per run
+
+DidCommand takes a completing function as an option of exec
+colorizeSuggestion and unfinishedPublishMessage take it, too
+
 ## 2.23.0 - 2026-12-14
 
 ### Added

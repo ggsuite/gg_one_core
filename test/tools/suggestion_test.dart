@@ -34,6 +34,22 @@ void main() {
       expect(rmControls(result), 'gg do push first.');
     });
 
+    test('completes every command with completeCommand', () {
+      final result = colorizeSuggestion(
+        'Run »a« or »b«.',
+        completeCommand: (command) => '$command --all',
+      );
+
+      expect(
+        result,
+        cAction('Run ') +
+            cCmd('a --all') +
+            cAction(' or ') +
+            cCmd('b --all') +
+            cAction('.'),
+      );
+    });
+
     test('handles several commands in one suggestion', () {
       final result = colorizeSuggestion('Run »a« or »b«.');
 

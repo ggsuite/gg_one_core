@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 
 import 'publish_state.dart';
 import 'repo_publish_config.dart';
+import 'suggestion.dart';
 
 /// Allowed values for `version_increment` in a `.gg-publish.json` file.
 const Set<String> allowedVersionIncrements = {'patch', 'minor', 'major'};
@@ -91,14 +92,24 @@ const Set<String> allowedPublishSteps = {
 /// repo, `gg do publish --merge-only` for a merge-only ticket run. Written as
 /// three short lines: what is in the way, and the two ways out. Four callers
 /// used to carry their own 130-character copy of this.
+///
+/// [completeCommand] is applied to both commands, their option included.
 String unfinishedPublishMessage({
   required String path,
   required String command,
-}) => [
-  cError('Unfinished publish in $path'),
-  cAction('  Continue:') + cCmd('$command --continue'),
-  cAction('  Restart: ') + cCmd('$command --restart'),
-].join('\n');
+  CompleteCommand? completeCommand,
+}) {
+  String withOption(String option) {
+    final full = '$command $option';
+    return cCmd(completeCommand?.call(full) ?? full);
+  }
+
+  return [
+    cError('Unfinished publish in $path'),
+    cAction('  Continue:') + withOption('--continue'),
+    cAction('  Restart: ') + withOption('--restart'),
+  ].join('\n');
+}
 
 /// The message shown when `--continue` is combined with a flag that would
 /// discard the very progress it resumes.

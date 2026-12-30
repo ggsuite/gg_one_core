@@ -14,6 +14,10 @@ import 'package:gg_one_core/src/tools/suggestion.dart';
 import 'package:gg_status_printer/gg_status_printer.dart';
 import 'package:meta/meta.dart';
 
+/// The key of the option of [DidCommand.exec] that completes the commands
+/// its suggestion names. The value is a [CompleteCommand].
+const String completeCommandOption = 'completeCommand';
+
 /// Base class for all did commands
 class DidCommand extends DirCommand<bool> {
   /// Constructor
@@ -56,7 +60,10 @@ class DidCommand extends DirCommand<bool> {
       // because wrapping one in the other would nest escape codes.
       final details = messages.join('\n').trim();
       final printedMessages = <String>[
-        colorizeSuggestion(suggestion),
+        colorizeSuggestion(
+          suggestion,
+          completeCommand: options[completeCommandOption] as CompleteCommand?,
+        ),
         if (details.isNotEmpty) cDetail(details),
       ];
 

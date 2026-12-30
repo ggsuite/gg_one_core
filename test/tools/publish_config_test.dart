@@ -1103,6 +1103,21 @@ void main() {
         );
       });
 
+      test('completes both commands behind their option', () {
+        expect(
+          rmC(
+            unfinishedPublishMessage(
+              path: 'p',
+              command: 'gg do publish',
+              completeCommand: (command) => '$command --verbose',
+            ),
+          ),
+          'Unfinished publish in p\n'
+          '  Continue:gg do publish --continue --verbose\n'
+          '  Restart: gg do publish --restart --verbose',
+        );
+      });
+
       test('marks the path as an error and the commands as commands', () {
         final message = unfinishedPublishMessage(
           path: 'p',

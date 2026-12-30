@@ -81,6 +81,25 @@ void main() {
             // The exception carries its colors — strip them to compare.
             expect(rmControls(exceptionMessage), contains('Please run gg do.'));
           });
+
+          test('with the command completed by the option', () async {
+            await expectLater(
+              didCommand.exec(
+                directory: d,
+                ggLog: ggLog,
+                options: {
+                  completeCommandOption: (String command) => '$command --all',
+                },
+              ),
+              throwsA(
+                isA<Exception>().having(
+                  (e) => rmControls('$e'),
+                  'message',
+                  contains('Please run gg do --all.'),
+                ),
+              ),
+            );
+          });
         });
       });
     });
